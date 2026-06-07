@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
+<meta name="theme-color" content="#0a1628"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<title>VocaSenior</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;background:#0a1628;color:#f0f4ff;font-family:'Segoe UI',Arial,sans-serif;overflow:hidden;}
+#aria-live{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;}
+#start{position:fixed;inset:0;z-index:1000;background:#0a1628;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:32px;cursor:pointer;}
+.si{font-size:72px;filter:drop-shadow(0 0 30px #4a90e2);animation:float 3s ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+.st{font-size:34px;letter-spacing:6px;color:#4a90e2;text-transform:uppercase;font-weight:300;text-align:center;}
+.ss{font-size:14px;color:#5a7090;text-align:center;line-height:1.7;max-width:300px;}
+.sb{font-size:17px;color:#f0c060;border:2px solid #f0c060;border-radius:24px;padding:16px 36px;text-align:center;animation:pgold 2s infinite;}
+@keyframes pgold{0%,100%{box-shadow:0 0 0 0 rgba(240,192,96,0.4);}50%{box-shadow:0 0 0 14px rgba(240,192,96,0);}}
+#app{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;background:#0a1628;}
+#app.active{display:flex;}
+#lz{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:16px;cursor:pointer;}
+#mc{width:150px;height:150px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:52px;transition:all 0.3s;flex-shrink:0;}
+#mc.idle{background:radial-gradient(circle at 38% 32%,#1a2a4a,#0a1628);border:3px solid rgba(74,144,226,0.2);}
+#mc.listening{background:radial-gradient(circle at 38% 32%,#1a3a6a,#0a1628);border:3px solid rgba(74,144,226,0.8);box-shadow:0 0 0 16px rgba(74,144,226,0.08),0 0 60px rgba(74,144,226,0.4);animation:mp 1s ease-in-out infinite;}
+#mc.speaking{background:radial-gradient(circle at 38% 32%,#2a1a00,#0a1000);border:3px solid rgba(240,192,96,0.8);box-shadow:0 0 0 16px rgba(240,192,96,0.08),0 0 60px rgba(240,192,96,0.3);animation:mpg 1.2s ease-in-out infinite;}
+#mc.thinking{background:radial-gradient(circle at 38% 32%,#1a0a3a,#080818);border:3px solid rgba(180,100,255,0.8);box-shadow:0 0 0 16px rgba(180,100,255,0.08),0 0 60px rgba(180,100,255,0.4);animation:mp 0.8s ease-in-out infinite;}
+@keyframes mp{0%,100%{transform:scale(1);}50%{transform:scale(1.06);}}
+@keyframes mpg{0%,100%{transform:scale(1);}50%{transform:scale(1.04);}}
+#ml{font-size:11px;letter-spacing:3px;text-transform:uppercase;font-weight:700;}
+#mc.idle #ml{color:#2a4060;}
+#mc.listening #ml{color:#4a90e2;}
+#mc.speaking #ml{color:#f0c060;}
+#mc.thinking #ml{color:#b464ff;}
+#ms{font-size:18px;line-height:1.8;text-align:center;color:#f0f4ff;max-width:340px;min-height:72px;}
+#mh{font-size:12px;color:#2a4060;text-align:center;max-width:320px;line-height:1.9;border-top:1px solid rgba(74,144,226,0.08);padding-top:12px;width:100%;white-space:pre-line;}
+#bb{width:100%;background:rgba(8,18,36,0.98);border-top:1px solid rgba(74,144,226,0.12);padding:8px 4px 20px;display:flex;justify-content:space-around;flex-wrap:wrap;gap:2px;flex-shrink:0;}
+.b{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:5px 6px;border-radius:12px;border:none;background:transparent;color:#3a5070;font-family:'Segoe UI',Arial,sans-serif;min-width:44px;}
+.b.on{color:#4a90e2;background:rgba(74,144,226,0.1);}
+.b.red{color:#ff4444;}
+.b .i{font-size:20px;}
+.b .l{font-size:9px;letter-spacing:0.5px;text-transform:uppercase;}
+/* URGENCE */
+#uo{position:fixed;inset:0;z-index:900;background:#080000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;}
+#uo.active{display:flex;}
+.ut{font-size:20px;color:#ff4444;letter-spacing:2px;text-transform:uppercase;}
+.ubs{display:flex;flex-direction:column;gap:12px;width:100%;max-width:320px;}
+.ub{width:100%;padding:20px;border-radius:20px;border:none;font-size:17px;font-weight:bold;cursor:pointer;font-family:'Segoe UI',Arial,sans-serif;display:flex;align-items:center;justify-content:center;gap:10px;}
+.u15{background:linear-gradient(135deg,#ff4444,#880000);color:white;}
+.u18{background:linear-gradient(135deg,#ff8800,#884400);color:white;}
+.u17{background:linear-gradient(135deg,#4444ff,#002288);color:white;}
+.ufam{background:linear-gradient(135deg,#4a90e2,#1a4080);color:white;}
+.uc{background:transparent;border:1px solid #3a4050;color:#7080a0;border-radius:16px;padding:10px 24px;cursor:pointer;font-size:14px;font-family:'Segoe UI',Arial,sans-serif;width:100%;max-width:320px;}
+/* AI SCREEN */
+#ais{position:fixed;inset:0;z-index:800;background:#080818;display:none;flex-direction:column;}
+#ais.active{display:flex;}
+.aih{background:rgba(8,8,24,0.98);border-bottom:1px solid rgba(180,100,255,0.15);padding:14px 18px;display:flex;align-items:center;gap:12px;}
+.aibk{background:transparent;border:1px solid rgba(180,100,255,0.3);color:#b464ff;font-size:20px;width:42px;height:42px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.ait{font-size:16px;letter-spacing:3px;color:#b464ff;text-transform:uppercase;font-weight:300;}
+.aim{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;}
+.am{display:flex;gap:10px;align-items:flex-start;max-width:90%;}
+.am.u{align-self:flex-end;flex-direction:row-reverse;}
+.av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.av.b{background:rgba(180,100,255,0.15);border:1px solid rgba(180,100,255,0.3);}
+.av.u{background:rgba(74,144,226,0.15);border:1px solid rgba(74,144,226,0.3);}
+.ab{padding:12px 14px;border-radius:16px;font-size:14px;line-height:1.65;}
+.ab.b{background:#0e0e24;border:1px solid rgba(180,100,255,0.15);border-radius:4px 16px 16px 16px;color:#e0d8ff;}
+.ab.u{background:#0e1a2e;border:1px solid rgba(74,144,226,0.2);border-radius:16px 4px 16px 16px;color:#c0d8ff;}
+.aib{background:rgba(8,8,24,0.98);border-top:1px solid rgba(180,100,255,0.12);padding:16px 18px 28px;display:flex;flex-direction:column;align-items:center;gap:10px;}
+.aimb{width:90px;height:90px;border-radius:50%;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:32px;transition:all 0.3s;}
+.aimb.idle{background:radial-gradient(circle at 38% 32%,#b464ff,#440088);color:#080818;box-shadow:0 0 25px rgba(180,100,255,0.4);animation:breathe 3s ease-in-out infinite;}
+.aimb.listening{background:radial-gradient(circle at 38% 32%,#ff4466,#660022);color:white;animation:mp 0.7s infinite;}
+@keyframes breathe{0%,100%{transform:scale(1);}50%{transform:scale(1.04);}}
+.aiht{font-size:12px;color:#5a4080;text-align:center;}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:rgba(74,144,226,0.15);border:1px solid #4a90e2;border-radius:16px;padding:8px 16px;font-size:12px;color:#4a90e2;z-index:600;opacity:0;transition:opacity 0.3s;pointer-events:none;white-space:nowrap;}
+.toast.show{opacity:1;}
+</style>
+</head>
+<body>
+<div id="aria-live" aria-live="assertive" aria-atomic="true"></div>
+<div class="toast" id="toast"></div>
+
+<!-- URGENCE -->
+
+<div id="uo">
+  <div class="ut">🚨 URGENCE</div>
+  <div class="ubs">
+    <button class="ub u15" onclick="appeler('15','le quinze, SAMU')">🚑 15 — SAMU</button>
+    <button class="ub u18" onclick="appeler('18','le dix-huit, Pompiers')">🚒 18 — Pompiers</button>
+    <button class="ub u17" onclick="appeler('17','le dix-sept, Police')">🚓 17 — Police</button>
+    <button class="ub ufam" id="btn-fam" onclick="appelFam()">👨‍👩‍👧 Appeler ma famille</button>
+  </div>
+  <p id="urg-info" style="font-size:11px;color:#5a7090;text-align:center;"></p>
+  <button class="uc" onclick="cancelUrg()">Annuler — Retour</button>
+</div>
+
+<!-- IA -->
+
+<div id="ais">
+  <div class="aih">
+    <button class="aibk" onclick="closeAI()">←</button>
+    <div><div class="ait">🤖 Assistant IA</div><div style="font-size:10px;color:#5a4080;">Posez toutes vos questions</div></div>
+  </div>
+  <div class="aim" id="aim" aria-live="polite"></div>
+  <div class="aib">
+    <p class="aiht" id="aiht">Appuyez et posez votre question</p>
+    <button class="aimb idle" id="aimb" onclick="startAIVoice()">
+      <span id="aimic">🎙</span>
+      <span style="font-size:10px;font-weight:700;letter-spacing:2px;font-family:'Segoe UI',Arial,sans-serif;" id="aiml">PARLER</span>
+    </button>
+  </div>
+</div>
+
+<!-- START -->
+
+<div id="start" onclick="startApp()">
+  <div class="si">👴</div>
+  <h1 class="st">VocaSenior</h1>
+  <p class="ss">Votre assistant vocal personnel. Médicaments, agenda, papiers, courses, jeux et urgence.</p>
+  <div class="sb">👆 Touchez pour démarrer</div>
+</div>
+
+<!-- APP -->
+
+<div id="app">
+  <div id="lz" onclick="onTap()">
+    <div id="mc" class="idle"><span id="mico">🎙</span><span id="ml">EN ATTENTE</span></div>
+    <p id="ms">…</p>
+    <p id="mh"></p>
+  </div>
+  <div id="bb">
+    <button class="b on" id="b0" onclick="goHome()"><span class="i">🏠</span><span class="l">Accueil</span></button>
+    <button class="b" id="b1" onclick="goMedic()"><span class="i">💊</span><span class="l">Médocs</span></button>
+    <button class="b" id="b2" onclick="goAgenda()"><span class="i">📅</span><span class="l">Agenda</span></button>
+    <button class="b" id="b3" onclick="goAdmin()"><span class="i">📋</span><span class="l">Papiers</span></button>
+    <button class="b" id="b4" onclick="goContact()"><span class="i">👨‍👩‍👧</span><span class="l">Famille</span></button>
+    <button class="b" id="b5" onclick="goCourses()"><span class="i">🛒</span><span class="l">Courses</span></button>
+    <button class="b" id="b6" onclick="goNews()"><span class="i">📰</span><span class="l">Actus</span></button>
+    <button class="b" id="b7" onclick="goJeux()"><span class="i">🎮</span><span class="l">Jeux</span></button>
+    <button class="b" id="b8" onclick="openAI()"><span class="i">🤖</span><span class="l">IA</span></button>
+    <button class="b red" id="b9" onclick="showUrg()"><span class="i">🆘</span><span class="l">Urgence</span></button>
+  </div>
+</div>
+
+<script>
+// ── VOIX ──────────────────────────────────────────────
+var synth = window.speechSynthesis;
+var vx = null;
+var speaking = false;
+var mode = 'home';
+
+function loadV(){
+  var vs = synth.getVoices();
+  var fr = vs.filter(function(v){ return v.lang.startsWith('fr'); });
+  vx = fr.find(function(v){ return /audrey|amelie|marie/i.test(v.name); }) || fr[0] || vs[0];
+}
+loadV(); synth.onvoiceschanged = loadV;
+
+function say(text, cb){
+  document.getElementById('aria-live').textContent = text;
+  document.getElementById('ms').textContent = text;
+  synth.cancel(); speaking = true; mic('speaking');
+  var u = new SpeechSynthesisUtterance(text);
+  if(vx) u.voice = vx; u.rate = 0.82; u.pitch = 1.1;
+  u.lang = vx ? vx.lang : 'fr-FR';
+  u.onend = function(){ speaking = false; if(cb) cb(); else listen(); };
+  synth.speak(u);
+}
+
+function mic(s){
+  var c=document.getElementById('mc'),l=document.getElementById('ml'),i=document.getElementById('mico');
+  c.className=s;
+  if(s==='idle'){l.textContent='EN ATTENTE';i.textContent='🎙';}
+  else if(s==='listening'){l.textContent="J'ÉCOUTE…";i.textContent='🎙';}
+  else if(s==='speaking'){l.textContent='JE PARLE…';i.textContent='🔊';}
+  else if(s==='thinking'){l.textContent='IA…';i.textContent='🤖';}
+}
+
+function hint(t){ document.getElementById('mh').textContent=t; }
+
+function toast(m){
+  var t=document.getElementById('toast');
+  t.textContent=m; t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); },3000);
+}
+
+function onTap(){ if(speaking){ synth.cancel(); speaking=false; listen(); } }
+
+// ── ÉCOUTE ────────────────────────────────────────────
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+var listening=false; var rec=null;
+
+function listen(){
+  if(!SR){ mic('idle'); hint('Utilisez Chrome pour la reconnaissance vocale.'); return; }
+  if(listening||speaking) return;
+  listening=true; mic('listening');
+  rec=new SR(); rec.lang='fr-FR'; rec.interimResults=false; rec.maxAlternatives=3;
+  rec.onresult=function(e){ listening=false; go(e.results[0][0].transcript.toLowerCase().trim()); };
+  rec.onerror=function(){ listening=false; setTimeout(listen,800); };
+  rec.onend=function(){ listening=false; if(!speaking) setTimeout(listen,500); };
+  try{ rec.start(); } catch(e){ listening=false; }
+}
+
+function stopListen(){ listening=false; try{ if(rec) rec.stop(); } catch(e){} }
+
+// ── DONNÉES ───────────────────────────────────────────
+function gd(k){ try{ return JSON.parse(localStorage.getItem('vs_'+k)); } catch(e){ return null; } }
+function sd(k,v){ localStorage.setItem('vs_'+k,JSON.stringify(v)); }
+
+// ── START ─────────────────────────────────────────────
+function startApp(){
+  document.getElementById('start').style.display='none';
+  document.getElementById('app').classList.add('active');
+  loadV(); setTimeout(home,500);
+}
+
+function tab(n){ for(var i=0;i<10;i++) document.getElementById('b'+i).classList.remove('on'); document.getElementById('b'+n).classList.add('on'); }
+
+// ── ROUTER ────────────────────────────────────────────
+function go(cmd){
+  if(/(urgence|secours|au secours|sos)/.test(cmd)){ showUrg(); return; }
+  if(/(appelle ma famille|appelle mon fils|appelle ma fille|appelle mon mari|appelle ma femme)/.test(cmd)){ appelFam(); return; }
+  if(/(accueil|menu|retour au menu)/.test(cmd)){ home(); return; }
+  if(/(assistant|intelligence artificielle|ia\b|poser une question)/.test(cmd)){ openAI(); return; }
+  switch(mode){
+    case 'home': hHome(cmd); break;
+    case 'medic': hMedic(cmd); break;
+    case 'medic-add': hMedicAdd(cmd); break;
+    case 'agenda': hAgenda(cmd); break;
+    case 'agenda-add': hAgendaAdd(cmd); break;
+    case 'admin': hAdmin(cmd); break;
+    case 'admin-d': hAdminD(cmd); break;
+    case 'contact': hContact(cmd); break;
+    case 'contact-add': hContactAdd(cmd); break;
+    case 'courses': hCourses(cmd); break;
+    case 'courses-add': hCoursesAdd(cmd); break;
+    case 'courses-ok': hCoursesOk(cmd); break;
+    case 'news': hNews(cmd); break;
+    case 'jeux': hJeux(cmd); break;
+    case 'quiz': hQuiz(cmd); break;
+    case 'quiz-fin': hQuizFin(cmd); break;
+    case 'devinette': hDevin(cmd); break;
+    case 'devin-fin': hDevinFin(cmd); break;
+  }
+}
+
+// ── ACCUEIL ───────────────────────────────────────────
+function home(){
+  mode='home'; tab(0);
+  var meds=gd('medicaments')||[];
+  var rdvs=gd('agenda')||[];
+  var contacts=gd('contacts')||[];
+  var now=new Date(); var h=now.getHours();
+  var g=h<12?'Bonjour':h<18?'Bon après-midi':'Bonsoir';
+  var rdvAuj=rdvs.filter(function(r){ return new Date(r.date).toDateString()===now.toDateString(); });
+  var msg=g+'. Je suis VocaSenior. ';
+  if(rdvAuj.length>0){ msg+='Vous avez '+rdvAuj.length+' rendez-vous aujourd\'hui. '; rdvAuj.forEach(function(r){ msg+=r.titre+' à '+r.heure+'. '; }); }
+  if(!contacts.length){ msg+='Pensez à enregistrer votre contact d\'urgence. '; }
+  msg+='Que puis-je faire pour vous ?';
+  hint('MÉDICAMENTS · AGENDA · PAPIERS · COURSES\nACTUS · JEUX · FAMILLE · IA · URGENCE');
+  say(msg);
+}
+
+function goHome(){ synth.cancel(); home(); }
+
+function hHome(cmd){
+  if(/(médicament|médoc|pilule|comprimé|ordonnance)/.test(cmd)){ goMedic(); return; }
+  if(/(agenda|rendez-vous|rendez vous|calendrier|rappel)/.test(cmd)){ goAgenda(); return; }
+  if(/(papier|administratif|admin|caf|cpam|retraite|impôt|carte vitale|sécu|mutuelle|logement|handicap|aide|mdph)/.test(cmd)){ goAdmin(); return; }
+  if(/(famille|contact|urgence familiale|numéro)/.test(cmd)){ goContact(); return; }
+  if(/(course|liste de course|marché|faire les courses)/.test(cmd)){ goCourses(); return; }
+  if(/(nouvelle|actualité|info|journal|presse|actu)/.test(cmd)){ goNews(); return; }
+  if(/(jeu|quiz|jouer|devinette|exercice|mémoire)/.test(cmd)){ goJeux(); return; }
+  if(/(urgence|secours)/.test(cmd)){ showUrg(); return; }
+  say('Je n\'ai pas compris. Dites : médicaments, agenda, papiers, courses, nouvelles, jeux, famille, assistant IA, ou urgence.');
+}
+
+// ── CONTACTS ──────────────────────────────────────────
+var ctc={};
+
+function goContact(){
+  mode='contact'; tab(4);
+  var contacts=gd('contacts')||[];
+  if(!contacts.length){
+    say('Aucun contact d\'urgence enregistré. Voulez-vous en ajouter un ? Dites OUI ou NON.');
+  } else {
+    var msg='Vos contacts d\'urgence : ';
+    contacts.forEach(function(c,i){ msg+=(i+1)+' : '+c.nom+', '+c.tel+'. '; });
+    msg+='Dites AJOUTER pour un nouveau, SUPPRIMER pour effacer le premier, ou NON pour revenir.';
+    say(msg);
+  }
+  hint('AJOUTER · SUPPRIMER · ACCUEIL');
+}
+
+function hContact(cmd){
+  if(/oui|ajouter|nouveau/.test(cmd)){ startCtc(); return; }
+  if(/supprimer|enlever/.test(cmd)){
+    var c=gd('contacts')||[]; if(c.length>0){ c.shift(); sd('contacts',c); toast('Contact supprimé'); say('Contact supprimé.',function(){ goContact(); }); } return;
+  }
+  if(/non/.test(cmd)){ say('D\'accord.',function(){ home(); }); return; }
+  say('Dites OUI pour ajouter ou NON pour revenir.');
+}
+
+function startCtc(){
+  mode='contact-add'; ctc={etape:'nom'};
+  say('Quel est le prénom de votre contact ? Par exemple : mon fils Pierre, ma fille Marie.');
+  hint('Dites le prénom de votre contact');
+}
+
+function hContactAdd(cmd){
+  if(ctc.etape==='nom'){ ctc.nom=cmd; ctc.etape='tel'; say('Quel est son numéro de téléphone ? Dites les chiffres.'); return; }
+  if(ctc.etape==='tel'){
+    ctc.tel=cmd.replace(/\s/g,'').replace(/[^0-9+]/g,'');
+    ctc.etape='confirm';
+    say('Je confirme : '+ctc.nom+', numéro '+ctc.tel+'. Correct ? Dites OUI ou NON.');
+    return;
+  }
+  if(ctc.etape==='confirm'){
+    if(/oui|ok|correct/.test(cmd)){
+      var c=gd('contacts')||[]; c.push({nom:ctc.nom,tel:ctc.tel}); sd('contacts',c);
+      majFamBtn(); toast('👨‍👩‍👧 Contact enregistré');
+      say('Parfait. '+ctc.nom+' est enregistré. En urgence dites appelle ma famille. Ajouter un autre ?');
+      ctc={etape:'nouveau'}; return;
+    }
+    if(/non/.test(cmd)){ startCtc(); return; }
+  }
+  if(ctc.etape==='nouveau'){
+    if(/oui/.test(cmd)){ startCtc(); return; }
+    say('Très bien.',function(){ goContact(); });
+  }
+}
+
+function majFamBtn(){
+  var c=gd('contacts')||[];
+  var btn=document.getElementById('btn-fam');
+  var info=document.getElementById('urg-info');
+  if(c.length>0){
+    btn.innerHTML='👨‍👩‍👧 Appeler '+c[0].nom;
+    if(info) info.textContent=c.map(function(x){ return x.nom+' — '+x.tel; }).join(' | ');
+  }
+}
+
+// ── URGENCE ───────────────────────────────────────────
+function showUrg(){
+  synth.cancel(); majFamBtn();
+  document.getElementById('uo').classList.add('active');
+  say('Urgence. Choisissez : quinze pour le SAMU, dix-huit pour les pompiers, dix-sept pour la police, ou famille.');
+}
+
+function appeler(n,nom){ say('J\'appelle le '+nom+'.',function(){ window.location.href='tel:'+n; }); }
+
+function appelFam(){
+  var c=gd('contacts')||[];
+  document.getElementById('uo').classList.remove('active');
+  if(c.length>0){ say('J\'appelle '+c[0].nom+'.',function(){ window.location.href='tel:'+c[0].tel; }); }
+  else { say('Aucun contact enregistré.',function(){ goContact(); }); }
+}
+
+function cancelUrg(){ document.getElementById('uo').classList.remove('active'); say('Annulé.',function(){ home(); }); }
+
+// ── MÉDICAMENTS ───────────────────────────────────────
+var med={};
+
+function goMedic(){
+  mode='medic'; tab(1);
+  var meds=gd('medicaments')||[];
+  if(!meds.length){ say('Aucun médicament enregistré. Dites AJOUTER ou NON.'); }
+  else { say('Vous avez '+meds.length+' médicament'+(meds.length>1?'s':'')+'. Dites LISTE, AJOUTER, ou SUPPRIMER.'); }
+  hint('LISTE · AJOUTER · SUPPRIMER · ACCUEIL');
+}
+
+function hMedic(cmd){
+  if(/(oui|ajouter|nouveau)/.test(cmd)){ startMed(); return; }
+  if(/(liste|entendre)/.test(cmd)){
+    var m=gd('medicaments')||[];
+    if(!m.length){ say('Aucun médicament.',function(){ goMedic(); }); return; }
+    var msg='Vos médicaments : ';
+    m.forEach(function(x,i){ msg+=(i+1)+' : '+x.nom+', '+x.dose+', '+x.moment+'. '; });
+    say(msg,function(){ goMedic(); }); return;
+  }
+  if(/(supprimer|enlever)/.test(cmd)){
+    var m2=gd('medicaments')||[];
+    if(m2.length>0){ m2.shift(); sd('medicaments',m2); toast('💊 Supprimé'); say('Premier médicament supprimé.',function(){ goMedic(); }); } return;
+  }
+  if(/non/.test(cmd)){ home(); return; }
+  say('Dites LISTE, AJOUTER, ou SUPPRIMER.');
+}
+
+function startMed(){
+  mode='medic-add'; med={etape:'nom'};
+  say('Quel est le nom du médicament ?');
+}
+
+function hMedicAdd(cmd){
+  if(med.etape==='nom'){ med.nom=cmd; med.etape='dose'; say('Quelle dose ? Un comprimé, deux gélules...'); return; }
+  if(med.etape==='dose'){ med.dose=cmd; med.etape='moment'; say('À quel moment ? Matin, midi, soir ?'); return; }
+  if(med.etape==='moment'){ med.moment=cmd; med.etape='confirm'; say('Confirmer : '+med.nom+', '+med.dose+', '+med.moment+'. OUI ou NON ?'); return; }
+  if(med.etape==='confirm'){
+    if(/oui|ok/.test(cmd)){ var m=gd('medicaments')||[]; m.push({nom:med.nom,dose:med.dose,moment:med.moment}); sd('medicaments',m); toast('💊 Enregistré'); say('Enregistré. Un autre ? OUI ou NON.'); med={etape:'nouveau'}; return; }
+    if(/non/.test(cmd)){ startMed(); return; }
+  }
+  if(med.etape==='nouveau'){
+    if(/oui/.test(cmd)){ startMed(); return; }
+    say('Très bien.',function(){ goMedic(); });
+  }
+}
+
+// ── AGENDA ────────────────────────────────────────────
+var rdv={};
+
+function goAgenda(){
+  mode='agenda'; tab(2);
+  var rdvs=gd('agenda')||[];
+  var now=new Date();
+  var fut=rdvs.filter(function(r){ return new Date(r.date)>=now; }).sort(function(a,b){ return new Date(a.date)-new Date(b.date); });
+  if(!fut.length){ say('Aucun rendez-vous à venir. Dites AJOUTER ou NON.'); }
+  else {
+    var msg='Vous avez '+fut.length+' rendez-vous. ';
+    fut.slice(0,3).forEach(function(r){ var d=new Date(r.date); msg+=r.titre+' le '+d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+' à '+r.heure+'. '; });
+    msg+='Dites AJOUTER ou LISTE.';
+    say(msg);
+  }
+  hint('AJOUTER · LISTE · ACCUEIL');
+}
+
+function hAgenda(cmd){
+  if(/(oui|ajouter|nouveau)/.test(cmd)){ startRdv(); return; }
+  if(/(liste|entendre|tous)/.test(cmd)){
+    var rdvs=gd('agenda')||[];
+    var fut=rdvs.filter(function(r){ return new Date(r.date)>=new Date(); }).sort(function(a,b){ return new Date(a.date)-new Date(b.date); });
+    if(!fut.length){ say('Aucun rendez-vous.',function(){ goAgenda(); }); return; }
+    var msg='Vos rendez-vous : ';
+    fut.forEach(function(r,i){ var d=new Date(r.date); msg+=(i+1)+' : '+r.titre+' le '+d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+' à '+r.heure+'. '; });
+    say(msg,function(){ goAgenda(); }); return;
+  }
+  if(/non/.test(cmd)){ home(); return; }
+  say('Dites AJOUTER ou LISTE.');
+}
+
+function startRdv(){
+  mode='agenda-add'; rdv={etape:'titre'};
+  say('Quel rendez-vous ? Médecin, kiné, dentiste...');
+}
+
+function hAgendaAdd(cmd){
+  if(rdv.etape==='titre'){ rdv.titre=cmd; rdv.etape='date'; say('Quelle date ? Demain, lundi prochain...'); return; }
+  if(rdv.etape==='date'){ rdv.dateT=cmd; rdv.date=parseD(cmd); rdv.etape='heure'; say('À quelle heure ?'); return; }
+  if(rdv.etape==='heure'){ rdv.heure=cmd; rdv.etape='confirm'; say('Confirmer : '+rdv.titre+', '+rdv.dateT+' à '+rdv.heure+'. OUI ou NON ?'); return; }
+  if(rdv.etape==='confirm'){
+    if(/oui|ok/.test(cmd)){ var r=gd('agenda')||[]; r.push({titre:rdv.titre,date:rdv.date,heure:rdv.heure}); sd('agenda',r); toast('📅 Enregistré'); say('Enregistré. Je rappelle la veille. Un autre ? OUI ou NON.'); rdv={etape:'nouveau'}; return; }
+    if(/non/.test(cmd)){ startRdv(); return; }
+  }
+  if(rdv.etape==='nouveau'){
+    if(/oui/.test(cmd)){ startRdv(); return; }
+    say('Très bien.',function(){ goAgenda(); });
+  }
+}
+
+function parseD(t){
+  var d=new Date();
+  if(/demain/.test(t)){ d.setDate(d.getDate()+1); return d.toISOString(); }
+  var j={lundi:1,mardi:2,mercredi:3,jeudi:4,vendredi:5,samedi:6,dimanche:0};
+  for(var k in j){ if(t.includes(k)){ var diff=(j[k]-d.getDay()+7)%7||7; d.setDate(d.getDate()+diff); return d.toISOString(); } }
+  return d.toISOString();
+}
+
+// ── ADMINISTRATIF ─────────────────────────────────────
+var admins=[
+  {n:'Carte Vitale',t:'3646',url:'https://www.ameli.fr',site:'ameli.fr',
+   s:['Appelez l\'Assurance Maladie au 36 46, gratuit.','Demandez le renouvellement de votre carte vitale.','Ils envoient le formulaire S1104 par courrier.','Renvoyez-le avec photo et pièce d\'identité.','Vous recevez la nouvelle carte sous 3 semaines.','Ou faites la demande directement sur ameli.fr.']},
+  {n:'Retraite',t:'3960',url:'https://www.info-retraite.fr',site:'info-retraite.fr',
+   s:['Appelez le 39 60, gratuit, pour un conseiller retraite.','Estimez votre retraite sur info-retraite.fr.','Déposez votre demande 4 à 6 mois avant la date souhaitée.','Vous avez besoin de votre numéro de sécurité sociale.','Si vous avez travaillé à l\'étranger, signalez-le.']},
+  {n:'CAF et allocations',t:'3230',url:'https://www.caf.fr',site:'caf.fr',
+   s:['Appelez la CAF au 32 30, gratuit.','Pour l\'aide au logement APL, faites la demande sur caf.fr.','Vous avez besoin de votre avis d\'imposition et quittance de loyer.','La réponse arrive sous 2 semaines.']},
+  {n:'Impôts',t:'0809401040',url:'https://www.impots.gouv.fr',site:'impots.gouv.fr',
+   s:['Appelez le 08 09 40 10 40, gratuit.','Connectez-vous sur impots.gouv.fr avec votre numéro fiscal.','Votre numéro fiscal est en haut à gauche de votre avis d\'imposition.','La déclaration est préremplie, vous vérifiez et validez.']},
+  {n:'Mutuelle santé',t:'3646',url:'https://www.ameli.fr',site:'ameli.fr',
+   s:['Pour la Complémentaire Santé Solidaire gratuite, appelez le 36 46.','Si vos revenus sont modestes, vous y avez peut-être droit.','Pour résilier une mutuelle, envoyez un courrier recommandé.','Depuis 2020, résiliation possible à tout moment après un an.']},
+  {n:'Aides à domicile',t:'3650',url:'https://www.pour-les-personnes-agees.gouv.fr',site:'pour-les-personnes-agees.gouv.fr',
+   s:['Appelez le 36 50, numéro national seniors, gratuit.','Si vous avez plus de 60 ans, vous pouvez demander l\'APA.','L\'APA finance l\'aide à domicile, les repas, les soins.','Un travailleur social vient évaluer vos besoins gratuitement.']},
+  {n:'Logement social HLM',t:'3260',url:'https://www.demande-logement-social.gouv.fr',site:'demande-logement-social.gouv.fr',
+   s:['Faites votre demande sur demande-logement-social.gouv.fr ou à la mairie.','Besoin de pièce d\'identité, avis d\'imposition, justificatif de domicile.','Un numéro unique vous est attribué pour suivre votre demande.','Renouvelez chaque année sinon la demande est annulée.']},
+  {n:'MDPH et handicap',t:'3960',url:'https://www.mdph.fr',site:'mdph.fr',
+   s:['Trouvez votre MDPH locale sur mdph.fr.','Téléchargez le formulaire Cerfa 13788 sur mdph.fr.','Joignez un certificat médical de moins de 6 mois.','Vous pouvez obtenir la carte mobilité inclusion CMI.','L\'allocation adulte handicapé AAH peut vous être accordée.','L\'instruction prend 4 à 6 mois.']},
+  {n:'Retraite complémentaire AGIRC ARRCO',t:'0970660066',url:'https://www.agirc-arrco.fr',site:'agirc-arrco.fr',
+   s:['Appelez l\'AGIRC-ARRCO au 09 70 66 00 66.','Si vous avez travaillé dans le privé, vous avez des points.','Consultez votre relevé sur agirc-arrco.fr.','Faites la demande en même temps que votre retraite de base.']},
+  {n:'Transport et mobilité',t:'3114',url:'https://www.moncomptemobilite.fr',site:'moncomptemobilite.fr',
+   s:['Pour les transports adaptés, contactez votre mairie.','La carte CMI donne droit à des réductions sur les transports.','Dans de nombreuses villes, les seniors ont la gratuité des transports.','Des transports à la demande existent dans votre commune.']},
+  {n:'Lutte contre l\'isolement',t:'3977',url:'https://www.silverseniors.fr',site:'silverseniors.fr',
+   s:['Si vous vous sentez seul, appelez le 39 77, gratuit.','Les Petits Frères des Pauvres proposent des visites à domicile.','Votre CCAS organise des activités pour seniors.','Des bénévoles de compagnie peuvent vous rendre visite.']},
+];
+
+var adminC=null;
+
+function goAdmin(){
+  mode='admin'; tab(3);
+  var msg='Voici les démarches disponibles. ';
+  admins.forEach(function(a,i){ msg+=(i+1)+' : '+a.n+'. '; });
+  msg+='Dites le numéro ou le nom.';
+  var h=admins.map(function(a,i){ return (i+1)+'. '+a.n; }).join('\n');
+  hint(h); say(msg);
+}
+
+function hAdmin(cmd){
+  var nm={'un':0,'une':0,'1':0,'deux':1,'2':1,'trois':2,'3':2,'quatre':3,'4':3,'cinq':4,'5':4,'six':5,'6':5,'sept':6,'7':6,'huit':7,'8':7,'neuf':8,'9':8,'dix':9,'10':9,'onze':10,'11':10};
+  for(var w in nm){ if(cmd.includes(w)&&admins[nm[w]]){ showAdmin(admins[nm[w]]); return; } }
+  if(/carte vitale|sécu|assurance maladie/.test(cmd)){ showAdmin(admins[0]); return; }
+  if(/retraite(?! complémentaire)/.test(cmd)){ showAdmin(admins[1]); return; }
+  if(/caf|allocation/.test(cmd)){ showAdmin(admins[2]); return; }
+  if(/impôt|impot|fisc/.test(cmd)){ showAdmin(admins[3]); return; }
+  if(/mutuelle|complémentaire santé/.test(cmd)){ showAdmin(admins[4]); return; }
+  if(/aide|domicile|apa/.test(cmd)){ showAdmin(admins[5]); return; }
+  if(/logement|hlm/.test(cmd)){ showAdmin(admins[6]); return; }
+  if(/handicap|mdph/.test(cmd)){ showAdmin(admins[7]); return; }
+  if(/agirc|arrco/.test(cmd)){ showAdmin(admins[8]); return; }
+  if(/transport|bus/.test(cmd)){ showAdmin(admins[9]); return; }
+  if(/seul|isolement|compagnie/.test(cmd)){ showAdmin(admins[10]); return; }
+  say('Je n\'ai pas compris. Dites le numéro de un à onze.');
+}
+
+function showAdmin(a){
+  mode='admin-d'; adminC=a;
+  var msg=a.n+'. ';
+  a.s.forEach(function(s,i){ msg+='Étape '+(i+1)+' : '+s+' '; });
+  msg+='Dites APPELER pour appeler le service, SITE pour ouvrir le site officiel, RÉPÉTER, ou NON pour revenir.';
+  hint('APPELER · SITE · RÉPÉTER · NON'); say(msg);
+}
+
+function hAdminD(cmd){
+  if(/appeler|appelle|téléphone/.test(cmd)&&adminC){ say('J\'appelle le '+adminC.t+'.',function(){ window.location.href='tel:'+adminC.t; }); return; }
+  if(/site|internet|web|ouvrir/.test(cmd)&&adminC){ say('J\'ouvre le site '+adminC.site+'.',function(){ window.open(adminC.url,'_blank'); }); return; }
+  if(/répète|encore/.test(cmd)){ showAdmin(adminC); return; }
+  if(/non|retour/.test(cmd)){ say('D\'accord.',function(){ goAdmin(); }); return; }
+  say('Dites APPELER, SITE, RÉPÉTER ou NON.');
+}
+
+// ── COURSES ───────────────────────────────────────────
+function goCourses(){
+  mode='courses'; tab(5);
+  var c=gd('courses')||[];
+  if(!c.length){ say('Votre liste de courses est vide. Dites AJOUTER ou ACCUEIL.'); }
+  else {
+    var msg='Votre liste : ';
+    c.forEach(function(x,i){ msg+=(i+1)+' : '+x+'. '; });
+    msg+='Dites AJOUTER, VIDER pour tout effacer, ou ACCUEIL.';
+    say(msg);
+  }
+  hint('AJOUTER · VIDER · LIRE · ACCUEIL');
+}
+
+function hCourses(cmd){
+  if(/ajouter|rajouter/.test(cmd)){ mode='courses-add'; say('Quel article voulez-vous ajouter ?'); return; }
+  if(/vider|effacer|tout supprimer/.test(cmd)){ sd('courses',[]); toast('🛒 Liste vidée'); say('Liste vidée.',function(){ goCourses(); }); return; }
+  if(/lire|liste|entendre/.test(cmd)){ goCourses(); return; }
+  if(/accueil/.test(cmd)){ home(); return; }
+  // Ajouter directement si c'est un article
+  if(cmd.length>2){ var c=gd('courses')||[]; c.push(cmd); sd('courses',c); toast('✅ '+cmd); say(cmd+' ajouté. Un autre article ou ACCUEIL.'); return; }
+  say('Dites AJOUTER pour un article ou VIDER pour tout effacer.');
+}
+
+function hCoursesAdd(cmd){
+  var c=gd('courses')||[]; c.push(cmd); sd('courses',c); toast('✅ '+cmd);
+  say(cmd+' ajouté à votre liste. Un autre article ? OUI ou NON.');
+  mode='courses-ok';
+}
+
+function hCoursesOk(cmd){
+  if(/oui/.test(cmd)){ mode='courses-add'; say('Quel article ?'); return; }
+  say('Liste enregistrée.',function(){ goCourses(); });
+}
+
+// ── NOUVELLES ─────────────────────────────────────────
+var newsItems=[];
+
+function goNews(){
+  mode='news'; tab(6);
+  say('Je cherche les dernières nouvelles. Un instant.');
+  fetch('https://api.rss2json.com/v1/api.json?rss_url=https%3A%2F%2Fwww.lemonde.fr%2Frss%2Fune.xml&count=5')
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      newsItems=(d.items||[]).slice(0,5);
+      if(!newsItems.length) throw new Error('empty');
+      var msg='Voici les dernières nouvelles. ';
+      newsItems.forEach(function(item,i){ msg+=(i+1)+' : '+item.title+'. '; });
+      msg+='Dites le numéro pour en savoir plus.';
+      hint('UN · DEUX · TROIS · QUATRE · CINQ\nACCUEIL pour revenir');
+      say(msg);
+    })
+    .catch(function(){
+      var now=new Date();
+      say('Je n\'ai pas pu charger les nouvelles. Nous sommes le '+now.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'. Pour les actualités locales, écoutez France Bleu sur votre radio. Que puis-je faire d\'autre ?');
+    });
+}
+
+function hNews(cmd){
+  var nm={'un':0,'1':0,'deux':1,'2':1,'trois':2,'3':2,'quatre':3,'4':3,'cinq':4,'5':4};
+  for(var w in nm){
+    if(cmd.includes(w)&&newsItems[nm[w]]){
+      var item=newsItems[nm[w]];
+      var desc=item.description?item.description.replace(/<[^>]*>/g,'').slice(0,250):'Pas de détails.';
+      say(item.title+'. '+desc+'. Dites un autre numéro ou ACCUEIL.');
+      return;
+    }
+  }
+  if(/suivant|autre|prochain/.test(cmd)){ goNews(); return; }
+  if(/accueil|retour/.test(cmd)){ home(); return; }
+  say('Dites le numéro de la nouvelle, de un à cinq, ou ACCUEIL.');
+}
+
+// ── JEUX ET QUIZ ──────────────────────────────────────
+var quiz={};
+var devinC=null;
+
+var questions=[
+  {q:'Quelle est la capitale de la France ?',r:['paris'],e:'La capitale de la France est Paris, la ville lumière.'},
+  {q:'Combien de jours dans une année normale ?',r:['365','trois cent soixante cinq'],e:'Une année normale compte 365 jours.'},
+  {q:'De quelle couleur est le ciel par beau temps ?',r:['bleu'],e:'Le ciel est bleu par beau temps.'},
+  {q:'Quel animal fait miaou ?',r:['chat'],e:'Le chat fait miaou.'},
+  {q:'Dans quelle saison les feuilles tombent-elles ?',r:['automne'],e:'Les feuilles tombent en automne.'},
+  {q:'Combien font deux plus deux ?',r:['quatre','4'],e:'Deux plus deux égale quatre.'},
+  {q:'Quelle rivière traverse Paris ?',r:['seine'],e:'La Seine traverse Paris.'},
+  {q:'Quel animal est le roi des animaux ?',r:['lion'],e:'Le lion est le roi des animaux.'},
+  {q:'Dans quelle saison Noël est-il célébré ?',r:['hiver'],e:'Noël est célébré en hiver, le 25 décembre.'},
+  {q:'Combien font dix moins trois ?',r:['sept','7'],e:'Dix moins trois égale sept.'},
+  {q:'De quelle couleur est l\'herbe ?',r:['verte','vert'],e:'L\'herbe est verte.'},
+  {q:'Quel fruit pousse sur un pommier ?',r:['pomme'],e:'La pomme pousse sur un pommier.'},
+  {q:'Combien de mois dans une année ?',r:['douze','12'],e:'Il y a douze mois dans une année.'},
+  {q:'Quelle est la couleur du soleil ?',r:['jaune'],e:'Le soleil est jaune et nous réchauffe.'},
+  {q:'Combien de saisons y a-t-il dans une année ?',r:['quatre','4'],e:'Il y a quatre saisons : printemps, été, automne, hiver.'},
+  {q:'Quel oiseau symbolise la paix ?',r:['colombe'],e:'La colombe blanche symbolise la paix.'},
+  {q:'Combien font cinq fois deux ?',r:['dix','10'],e:'Cinq fois deux égale dix.'},
+  {q:'De quelle couleur est la neige ?',r:['blanche','blanc'],e:'La neige est blanche.'},
+];
+
+var devinettes=[
+  {mot:'MAISON',indice:'On y habite et on s\'y sent bien',lettres:'M-A-I-S-O-N'},
+  {mot:'JARDIN',indice:'On y plante des fleurs et des légumes',lettres:'J-A-R-D-I-N'},
+  {mot:'SOLEIL',indice:'Il brille dans le ciel et nous réchauffe',lettres:'S-O-L-E-I-L'},
+  {mot:'FAMILLE',indice:'Ceux que l\'on aime le plus',lettres:'F-A-M-I-L-L-E'},
+  {mot:'CUISINE',indice:'On y prépare les bons petits plats',lettres:'C-U-I-S-I-N-E'},
+  {mot:'BONHEUR',indice:'Ce que tout le monde cherche dans la vie',lettres:'B-O-N-H-E-U-R'},
+  {mot:'PRINTEMPS',indice:'La saison des fleurs et du renouveau',lettres:'P-R-I-N-T-E-M-P-S'},
+  {mot:'AMITIE',indice:'Un lien précieux entre deux personnes',lettres:'A-M-I-T-I-E'},
+];
+
+function goJeux(){
+  mode='jeux'; tab(7);
+  say('Voici vos jeux. Un : quiz de culture générale. Deux : devinettes de mots. Trois : voir mon score. Quel jeu voulez-vous ?');
+  hint('UN — Quiz · DEUX — Devinettes · TROIS — Score');
+}
+
+function hJeux(cmd){
+  if(/un|quiz|culture/.test(cmd)){ startQuiz(); return; }
+  if(/deux|devinette|mot/.test(cmd)){ startDevin(); return; }
+  if(/trois|score|résultat|points/.test(cmd)){ voirScore(); return; }
+  if(/accueil|retour/.test(cmd)){ home(); return; }
+  say('Dites UN pour le quiz, DEUX pour les devinettes, ou TROIS pour voir votre score.');
+}
+
+function startQuiz(){
+  mode='quiz';
+  var shuffled=questions.slice().sort(function(){ return Math.random()-0.5; });
+  quiz={qs:shuffled.slice(0,5),idx:0,score:0};
+  poserQ();
+}
+
+function poserQ(){
+  if(quiz.idx>=quiz.qs.length){ finQuiz(); return; }
+  var q=quiz.qs[quiz.idx];
+  say('Question '+(quiz.idx+1)+' sur '+quiz.qs.length+'. '+q.q);
+  hint('Répondez à voix haute');
+}
+
+function hQuiz(cmd){
+  var q=quiz.qs[quiz.idx];
+  var ok=q.r.some(function(r){ return cmd.includes(r); });
+  if(ok){ quiz.score++; say('Bravo ! Correct. '+q.e,function(){ quiz.idx++; setTimeout(poserQ,400); }); }
+  else { say('Ce n\'est pas ça. La bonne réponse : '+q.r[0]+'. '+q.e,function(){ quiz.idx++; setTimeout(poserQ,400); }); }
+}
+
+function finQuiz(){
+  var sc=quiz.score; var tot=quiz.qs.length;
+  var scores=gd('scores')||{q:0,qt:0,dv:0};
+  scores.q+=sc; scores.qt+=tot; sd('scores',scores);
+  var msg='Terminé ! Vous avez '+sc+' bonne'+(sc>1?'s':'')+' réponse'+(sc>1?'s':'')+' sur '+tot+'. ';
+  if(sc===tot) msg+='Parfait, sans faute ! Extraordinaire.';
+  else if(sc>=tot*0.7) msg+='Très bien joué !';
+  else msg+='Continuez à vous exercer !';
+  msg+=' Rejouer ? OUI ou NON.';
+  mode='quiz-fin'; say(msg); hint('OUI pour rejouer · NON pour revenir');
+}
+
+function hQuizFin(cmd){
+  if(/oui/.test(cmd)){ startQuiz(); return; }
+  say('À bientôt !',function(){ goJeux(); });
+}
+
+function startDevin(){
+  mode='devinette';
+  devinC=devinettes[Math.floor(Math.random()*devinettes.length)];
+  say('Devinette. Indice : '+devinC.indice+'. Les lettres dans le désordre : '+devinC.lettres+'. Quel est ce mot ?');
+  hint('Dites le mot que vous pensez');
+}
+
+function hDevin(cmd){
+  if(cmd.toLowerCase().includes(devinC.mot.toLowerCase())){
+    var s=gd('scores')||{q:0,qt:0,dv:0}; s.dv++; sd('scores',s);
+    say('Bravo ! C\'est bien '+devinC.mot+' ! Vous êtes fort. Une autre devinette ? OUI ou NON.');
+    mode='devin-fin';
+  } else {
+    say('Ce n\'est pas ça. Rappel de l\'indice : '+devinC.indice+'. Les lettres : '+devinC.lettres+'. Essayez encore.');
+  }
+  hint('OUI pour une autre · NON pour revenir');
+}
+
+function hDevinFin(cmd){
+  if(/oui/.test(cmd)){ startDevin(); return; }
+  say('Très bien !',function(){ goJeux(); });
+}
+
+function voirScore(){
+  var s=gd('scores')||{q:0,qt:0,dv:0};
+  var msg='Votre score. ';
+  if(s.qt>0) msg+='Quiz : '+s.q+' bonne'+(s.q>1?'s':'')+' réponse'+(s.q>1?'s':'')+' sur '+s.qt+'. ';
+  if(s.dv>0) msg+='Devinettes réussies : '+s.dv+'. ';
+  if(!s.qt&&!s.dv) msg+='Vous n\'avez pas encore joué. Essayez !';
+  say(msg,function(){ goJeux(); });
+}
+
+// ── ASSISTANT IA ──────────────────────────────────────
+var aiH=[];
+var aiRec=null;
+
+function openAI(){
+  document.getElementById('ais').classList.add('active'); tab(8);
+  if(!aiH.length){
+    var w='Bonjour ! Je suis votre assistant IA. Je réponds à toutes vos questions : santé, administratif, conseils ou simplement discuter. Appuyez sur le bouton violet.';
+    addAImsg(w,'b'); speakAI(w);
+  }
+}
+
+function closeAI(){ synth.cancel(); document.getElementById('ais').classList.remove('active'); setTimeout(listen,500); }
+
+function addAImsg(txt,role){
+  var box=document.getElementById('aim');
+  var d=document.createElement('div'); d.className='am '+role;
+  d.innerHTML='<div class="av '+role+'">'+(role==='b'?'🤖':'👤')+'</div><div class="ab '+role+'">'+txt+'</div>';
+  box.appendChild(d); box.scrollTop=box.scrollHeight;
+}
+
+function speakAI(txt){ synth.cancel(); var u=new SpeechSynthesisUtterance(txt); if(vx) u.voice=vx; u.rate=0.82; u.pitch=1.1; synth.speak(u); }
+
+function startAIVoice(){
+  var btn=document.getElementById('aimb'), lbl=document.getElementById('aiml'), ico=document.getElementById('aimic'), h=document.getElementById('aiht');
+  if(!SR){ speakAI('Utilisez Chrome.'); return; }
+  synth.cancel();
+  btn.className='aimb listening'; ico.textContent='🔴'; lbl.textContent='ÉCOUTE…'; h.textContent='Je vous écoute…';
+  aiRec=new SR(); aiRec.lang='fr-FR'; aiRec.interimResults=false; aiRec.maxAlternatives=1;
+  aiRec.onresult=function(e){
+    var q=e.results[0][0].transcript;
+    btn.className='aimb idle'; ico.textContent='🎙'; lbl.textContent='PARLER'; h.textContent='Appuyez et posez votre question';
+    addAImsg(q,'u'); aiH.push({role:'user',content:q});
+    mic('thinking'); h.textContent='L\'IA réfléchit…';
+    callAI(q);
+  };
+  aiRec.onerror=function(){ btn.className='aimb idle'; ico.textContent='🎙'; lbl.textContent='PARLER'; speakAI('Je n\'ai pas compris. Réessayez.'); };
+  aiRec.start();
+}
+
+async function callAI(q){
+  var h=document.getElementById('aiht');
+  try{
+    var r=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system:'Tu es VocaSenior, un assistant vocal bienveillant et patient pour les personnes âgées en France. Tu réponds toujours en français, avec des phrases simples et courtes. Tu es spécialisé dans les démarches administratives françaises, la santé, et tu es une présence douce et rassurante. Maximum 3 phrases par réponse pour que ce soit clair à l\'oral.',
+        messages:aiH
+      })
+    });
+    var data=await r.json();
+    var reply=data.content&&data.content[0]?data.content[0].text:'Je suis désolée, réessayez.';
+    aiH.push({role:'assistant',content:reply});
+    addAImsg(reply,'b'); speakAI(reply);
+    h.textContent='Appuyez et posez votre question';
+    mic('idle');
+  } catch(e){
+    var fb=fallbackAI(q);
+    aiH.push({role:'assistant',content:fb});
+    addAImsg(fb,'b'); speakAI(fb);
+    h.textContent='Appuyez et posez votre question';
+    mic('idle');
+  }
+}
+
+function fallbackAI(q){
+  var l=q.toLowerCase();
+  if(/médicament|pilule|ordonnance/.test(l)) return 'Pour vos médicaments, consultez votre médecin ou pharmacien. En urgence médicale appelez le 15.';
+  if(/retraite/.test(l)) return 'Pour votre retraite, appelez le 39 60, gratuit. Consultez aussi info-retraite.fr.';
+  if(/carte vitale|sécu/.test(l)) return 'Pour renouveler votre carte vitale, appelez le 36 46, gratuit. Ou allez sur ameli.fr.';
+  if(/caf|allocation/.test(l)) return 'Pour la CAF, appelez le 32 30, gratuit. Ou connectez-vous sur caf.fr.';
+  if(/mdph|handicap/.test(l)) return 'Pour la MDPH, consultez mdph.fr pour trouver votre antenne locale et télécharger le formulaire.';
+  if(/seul|triste|déprim/.test(l)) return 'Je vous entends. Appelez le 39 77, gratuit, des bénévoles sont là pour vous écouter et vous accompagner.';
+  if(/bonjour|salut/.test(l)) return 'Bonjour ! Je suis là pour vous aider. Posez-moi vos questions sur vos démarches, votre santé, ou simplement pour discuter.';
+  return 'Je n\'ai pas pu me connecter à l\'IA. Mais je peux vous aider avec vos médicaments, agenda, et papiers administratifs.';
+}
+
+// ── RAPPELS ───────────────────────────────────────────
+function checkRappels(){
+  var meds=gd('medicaments')||[], rdvs=gd('agenda')||[];
+  var now=new Date(), h=now.getHours(), m=now.getMinutes();
+  var moments=[];
+  if(h===8&&m===0) moments=meds.filter(function(x){ return /matin/.test(x.moment); });
+  if(h===12&&m===0) moments=meds.filter(function(x){ return /midi/.test(x.moment); });
+  if(h===20&&m===0) moments=meds.filter(function(x){ return /soir/.test(x.moment); });
+  if(moments.length>0){ var msg='Rappel médicaments. '; moments.forEach(function(x){ msg+='Prenez votre '+x.nom+', '+x.dose+'. '; }); say(msg); }
+  rdvs.forEach(function(r){
+    var d=new Date(r.date), dem=new Date(now); dem.setDate(dem.getDate()+1);
+    if(d.toDateString()===dem.toDateString()&&h===20&&m===0) say('Rappel : demain vous avez '+r.titre+' à '+r.heure+'.');
+    if(d.toDateString()===now.toDateString()&&h===d.getHours()-1&&m===0) say('Dans une heure vous avez '+r.titre+'.');
+  });
+}
+
+setInterval(checkRappels,60000);
+window.addEventListener('load',function(){ majFamBtn(); });
+</script>
+
+</body>
+</html>
